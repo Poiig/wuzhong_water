@@ -1,4 +1,4 @@
-"""常量与路径：传感器命名对齐 sgcc_electricity 风格，便于 HA 侧识别。"""
+"""常量与路径：传感器实体名、单位与数据目录。"""
 import os
 
 DEFAULT_WS_URL = "wss://wechat2.0.wuzhongwater.com/websocket/wxd182c5936149b08c/"

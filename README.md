@@ -4,7 +4,7 @@
 
 抓取苏州吴中供水微信公众号（`wechat2.0.wuzhongwater.com`）用水、水费、余额与阶梯数据，推送到 Home Assistant。交互协议与页面一致：WSS + `servCode` JSON。
 
-结构与推送方式参考 [Poiig/sgcc_electricity](https://github.com/Poiig/sgcc_electricity)（MQTT Discovery 优先）。
+Home Assistant 推送默认优先 **MQTT Discovery**（填 `MQTT_HOST` 即启用），未配置 MQTT 时可用 REST；详见 [docs/MQTT.md](docs/MQTT.md)。
 
 ## 功能
 

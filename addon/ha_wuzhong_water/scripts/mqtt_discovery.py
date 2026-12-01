@@ -1,4 +1,4 @@
-"""MQTT Discovery：按 sgcc_electricity 同款协议自动创建 HA 实体。"""
+"""MQTT Discovery：向 Home Assistant 自动创建/更新传感器实体。"""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-"""吴中供水定时抓取入口，推送方式对齐 sgcc_electricity（MQTT 优先，其次 REST）。"""
+"""吴中供水定时抓取入口：MQTT Discovery 优先，其次 REST。"""
 from __future__ import annotations
 
 import json
