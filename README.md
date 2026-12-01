@@ -7,7 +7,10 @@
 
 Home Assistant 推送默认优先 **MQTT Discovery**（填 `MQTT_HOST` 即启用），未配置 MQTT 时可用 REST；详见 [docs/MQTT.md](docs/MQTT.md)。
 
-镜像：`ghcr.io/poiig/wuzhong_water:latest`（`linux/amd64`、`linux/arm64`，push `master` / tag `v*` 自动构建）。
+镜像（`linux/amd64`、`linux/arm64`，push `master` / tag `v*` 自动构建）：
+
+- GHCR：`ghcr.io/poiig/wuzhong_water:latest`
+- Docker Hub：`poiigzhao/wuzhong_water:latest`
 
 ## 功能
 
@@ -74,11 +77,13 @@ docker compose up -d
 docker compose logs -f
 ```
 
-默认拉取 `ghcr.io/poiig/wuzhong_water:latest`。若拉取 403，到仓库 **Packages** 打开 `wuzhong_water` → Package settings → Change visibility → **Public**。
-
-国内可把 `docker-compose.yml` 里的镜像改成加速前缀，例如：
+默认拉取 `ghcr.io/poiig/wuzhong_water:latest`。GHCR 若 403，到仓库 **Packages** 把 `wuzhong_water` 设为 **Public**；或改用 Docker Hub / 国内加速：
 
 ```yaml
+image: poiigzhao/wuzhong_water:latest
+# 或
+image: docker.1ms.run/poiigzhao/wuzhong_water:latest
+# 或
 image: ghcr.nju.edu.cn/poiig/wuzhong_water:latest
 ```
 
@@ -129,10 +134,13 @@ python scripts/main.py                    # 常驻定时
 
 | 项 | 说明 |
 |----|------|
-| 镜像 | `ghcr.io/poiig/wuzhong_water:latest` |
+| GHCR | `ghcr.io/poiig/wuzhong_water:latest` |
+| Docker Hub | `poiigzhao/wuzhong_water:latest` |
+| Docker Hub 国内加速 | `docker.1ms.run/poiigzhao/wuzhong_water:latest` |
 | 架构 | `linux/amd64`、`linux/arm64` |
 | 触发 | push `master`、tag `v*`、或 Actions 手动 `workflow_dispatch` |
 | 工作流 | [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml) |
+| Secrets | 仓库需配置 `DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`（与电网项目相同即可） |
 
 ## 配置说明
 
