@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+data/
+*.png
+*.jpg
+# 抓包导出、含隐私的原始报文
+*.chls
+*.chlsj
+*_private*
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/

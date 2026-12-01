@@ -1,0 +1,14 @@
+services:
+  wuzhong_water:
+    build: .
+    image: wuzhong_water:local
+    container_name: wuzhong_water
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Shanghai
+      - PYTHON_IN_DOCKER=PYTHON_IN_DOCKER
+    volumes:
+      - ./data:/data
+      - ./.env:/data/.env:ro
+    restart: unless-stopped

@@ -1,0 +1,54 @@
+name: "吴中供水用水数据"
+description: "通过微信公众号 WSS 接口同步吴中供水用量、水费、余额与阶梯到 Home Assistant（MQTT Discovery / REST）"
+version: "1.0.0"
+slug: "ha_wuzhong_water"
+url: "https://github.com/Poiig/wuzhong_water"
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+init: false
+host_network: true
+options:
+  wz_openid: ""
+  wz_ciid: ""
+  wz_ciname: ""
+  wz_account_id: "wxd182c5936149b08c"
+  wz_ws_url: "wss://wechat2.0.wuzhongwater.com/websocket/wxd182c5936149b08c/"
+  enable_ha_push: true
+  hass_url: "http://homeassistant:8123/"
+  hass_token: ""
+  mqtt_host: ""
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  mqtt_client_id: "ha_wuzhong_water"
+  mqtt_topic_prefix: "homeassistant"
+  mqtt_device_id: "ha_wuzhong_water"
+  mqtt_device_name: "吴中供水用水数据"
+  job_start_time: "08:00"
+  republish_interval_minutes: 30
+  run_on_startup: true
+  log_level: "INFO"
+schema:
+  wz_openid: str
+  wz_ciid: str
+  wz_ciname: str
+  wz_account_id: str?
+  wz_ws_url: str?
+  enable_ha_push: bool
+  hass_url: str?
+  hass_token: password?
+  mqtt_host: str?
+  mqtt_port: int(1,65535)?
+  mqtt_username: str?
+  mqtt_password: password?
+  mqtt_client_id: str?
+  mqtt_topic_prefix: str?
+  mqtt_device_id: str?
+  mqtt_device_name: str?
+  job_start_time: str
+  republish_interval_minutes: int(0,1440)?
+  run_on_startup: bool
+  log_level: list(DEBUG|INFO|WARNING|ERROR)?
