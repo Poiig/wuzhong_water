@@ -85,6 +85,10 @@ def run_once(fetcher: WaterFetcher, updator) -> bool:
         snap = fetcher.fetch()
         if updator is not None:
             updator.update_snapshot(snap)
+        # 首次把表底历史灌进 HA 能源统计（需 HASS_URL + HASS_TOKEN）
+        from ha_history import maybe_import_history
+
+        maybe_import_history(snap)
         return True
     except Exception as e:
         logging.exception("本次抓取失败: %s", e)

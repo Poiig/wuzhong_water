@@ -129,7 +129,7 @@ class MQTTSensorUpdator:
                 postfix,
                 bill.curr_reading,
                 USAGE_UNIT,
-                None,
+                "water",
                 "total_increasing",
                 snap.ciid,
                 name,

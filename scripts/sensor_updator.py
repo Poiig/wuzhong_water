@@ -97,6 +97,7 @@ class SensorUpdator:
                 bill.curr_reading,
                 {
                     **attrs_for(METER_READING_SENSOR_NAME, bill_extra),
+                    "device_class": "water",
                     "icon": "mdi:gauge",
                     "state_class": "total_increasing",
                 },
