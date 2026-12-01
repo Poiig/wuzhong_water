@@ -1,7 +1,11 @@
 services:
   wuzhong_water:
-    build: .
-    image: wuzhong_water:local
+    # GHCR 镜像（推荐，由 GitHub Actions 自动构建）
+    image: ghcr.io/poiig/wuzhong_water:latest
+    # 国内可试镜像加速（按你的代理改）
+    # image: ghcr.nju.edu.cn/poiig/wuzhong_water:latest
+    # 本地构建：
+    # build: .
     container_name: wuzhong_water
     env_file:
       - .env

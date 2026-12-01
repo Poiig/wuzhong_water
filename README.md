@@ -1,10 +1,13 @@
 # 吴中供水用水数据
 
+[![Docker Build](https://github.com/Poiig/wuzhong_water/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/Poiig/wuzhong_water/actions/workflows/docker-publish.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 抓取苏州吴中供水微信公众号（`wechat2.0.wuzhongwater.com`）用水、水费、余额与阶梯数据，推送到 Home Assistant。交互协议与页面一致：WSS + `servCode` JSON。
 
 Home Assistant 推送默认优先 **MQTT Discovery**（填 `MQTT_HOST` 即启用），未配置 MQTT 时可用 REST；详见 [docs/MQTT.md](docs/MQTT.md)。
+
+镜像：`ghcr.io/poiig/wuzhong_water:latest`（`linux/amd64`、`linux/arm64`，push `master` / tag `v*` 自动构建）。
 
 ## 功能
 
@@ -52,41 +55,84 @@ wss://wechat2.0.wuzhongwater.com/websocket/wxd182c5936149b08c/
 
 > Charles 正文若中文乱码，不影响复制 `openid`、`ciid` 等 ASCII 字段。
 
-## 快速开始
+## 部署
+
+先准备配置（隐私只放本地）：
 
 ```bash
 cp example.env .env
-# 填入上一步抓到的 WZ_OPENID / WZ_CIID / WZ_CINAME，以及 MQTT_HOST 或 HASS_*
-# .env 已在 .gitignore，勿把真实隐私提交进仓库
+# 编辑 WZ_OPENID / WZ_CIID / WZ_CINAME
+# 推荐填写 MQTT_HOST（及用户名密码）；或 HASS_URL + HASS_TOKEN
+```
 
+### 方式一：Docker Compose（推荐）
+
+```bash
+mkdir -p data
+docker compose pull
+docker compose up -d
+docker compose logs -f
+```
+
+默认拉取 `ghcr.io/poiig/wuzhong_water:latest`。若拉取 403，到仓库 **Packages** 打开 `wuzhong_water` → Package settings → Change visibility → **Public**。
+
+国内可把 `docker-compose.yml` 里的镜像改成加速前缀，例如：
+
+```yaml
+image: ghcr.nju.edu.cn/poiig/wuzhong_water:latest
+```
+
+本地改代码调试：
+
+```bash
+docker compose build
+docker compose up -d
+# 或临时改 compose 使用 build: . 并注释 image
+```
+
+### 方式二：直接跑镜像
+
+```bash
+docker run -d --name wuzhong_water --restart unless-stopped \
+  -e TZ=Asia/Shanghai \
+  -e PYTHON_IN_DOCKER=PYTHON_IN_DOCKER \
+  --env-file .env \
+  -v "$PWD/data:/data" \
+  -v "$PWD/.env:/data/.env:ro" \
+  ghcr.io/poiig/wuzhong_water:latest
+```
+
+### 方式三：Home Assistant Add-on
+
+1. `设置` → `加载项` → `加载项商店` → 右上角 `仓库`
+2. 添加：`https://github.com/Poiig/wuzhong_water`
+3. 安装 **吴中供水用水数据**
+4. 填写 `wz_openid` / `wz_ciid` / `wz_ciname`
+5. 配置 `mqtt_host`（推荐）或 `hass_url` + `hass_token`
+6. 启动加载项
+
+> 本地改 Add-on 源码时，根目录 `scripts/` 需同步到 `addon/ha_wuzhong_water/scripts/`（构建上下文在 addon 目录）。
+
+### 方式四：本机 Python
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 单次抓取
-python scripts/run_fetch_once.py
-
-# 抓取并推送
-python scripts/run_fetch_once.py --push
-
-# 常驻定时
-python scripts/main.py
+python scripts/run_fetch_once.py          # 单次抓取
+python scripts/run_fetch_once.py --push   # 抓取并推送
+python scripts/main.py                    # 常驻定时
 ```
 
-### Docker
+### 镜像与 CI
 
-```bash
-docker compose up -d --build
-```
-
-### Home Assistant Add-on
-
-1. 添加仓库：`https://github.com/Poiig/wuzhong_water`
-2. 安装 **吴中供水用水数据**
-3. 填写 `wz_openid` / `wz_ciid` / `wz_ciname`
-4. 配置 `mqtt_host`（推荐）或 `hass_url` + `hass_token`
-
-本地开发调试 Add-on 时，若修改了根目录 `scripts/`，请同步到 `addon/ha_wuzhong_water/scripts/`（当前 Add-on 构建上下文在 addon 目录内）。
+| 项 | 说明 |
+|----|------|
+| 镜像 | `ghcr.io/poiig/wuzhong_water:latest` |
+| 架构 | `linux/amd64`、`linux/arm64` |
+| 触发 | push `master`、tag `v*`、或 Actions 手动 `workflow_dispatch` |
+| 工作流 | [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml) |
 
 ## 配置说明
 
