@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+venv
+data
+docs
+addon
+dev
+.env
+.env.*
+*.md
+LICENSE
+docker-compose.yml
+repository.yaml
+__pycache__
+*.pyc
+.DS_Store
