@@ -1,4 +1,4 @@
-"""吴中供水定时抓取入口：MQTT Discovery 优先，其次 REST。"""
+"""吴中供水定时抓取入口：MQTT Discovery 优先，其次 REST；可选 Web 仪表盘。"""
 from __future__ import annotations
 
 import json
@@ -7,21 +7,29 @@ import os
 import random
 import sys
 import time
+import traceback
 from datetime import datetime, timedelta
 
 import schedule
 
-from const import REPO_URL, get_data_dir, load_project_env
 from client import WuzhongWaterClient
+from const import REPO_URL, get_data_dir, load_project_env
 from fetcher import WaterFetcher
 
 
 def logger_init(level: str = "INFO") -> None:
-    logging.basicConfig(
-        level=getattr(logging, level.upper(), logging.INFO),
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
+    # 强制打到 stdout，HA Add-on 日志才能稳定看见
+    root = logging.getLogger()
+    root.handlers.clear()
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(
+        logging.Formatter(
+            "%(asctime)s [%(levelname)s] %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
     )
+    root.addHandler(handler)
+    root.setLevel(getattr(logging, level.upper(), logging.INFO))
 
 
 def _truthy(v, default: bool = False) -> bool:
@@ -38,7 +46,6 @@ def _load_addon_options() -> None:
         options = json.load(f)
     for key, value in options.items():
         os.environ[key.upper() if key.islower() else key] = str(value)
-        # addon 配置一般是 snake_case，同步大写环境变量
         os.environ[key] = str(value)
     logging.info("当前以 Home Assistant Add-on 形式运行")
 
@@ -80,12 +87,70 @@ def _build_fetcher() -> WaterFetcher:
     return WaterFetcher(WuzhongWaterClient(**kwargs))
 
 
+def _log_snapshot(snap) -> None:
+    """把本次抓取关键结果打到日志，方便在 Add-on 日志页核对。"""
+    bill = snap.latest_bill
+    arrears = (
+        "欠费"
+        if snap.arrears is True
+        else ("未欠费" if snap.arrears is False else "未知")
+    )
+    logging.info("-------- 抓取结果 --------")
+    logging.info(
+        "户号=%s 户名=%s 地址=%s 阶梯=%d档 欠费=%s",
+        snap.ciid or "?",
+        snap.ciname or "?",
+        snap.address or "?",
+        snap.step_stage(),
+        arrears,
+    )
+    bal = "—" if snap.balance is None else f"{float(snap.balance):.2f} 元"
+    logging.info(
+        "余额=%s  近窗水量=%.0f m³  近窗水费=%.2f 元  账单=%d 条  缴费=%d 条",
+        bal,
+        float(snap.window_usage or 0),
+        float(snap.window_charge or 0),
+        len(snap.bills),
+        len(snap.payments),
+    )
+    if bill:
+        logging.info(
+            "最近账期 %s：水费 %.2f 元 / 水量 %.0f m³ / 读数 %d→%d / 出账 %s / 已缴=%s",
+            bill.month,
+            bill.charge,
+            bill.usage_m3,
+            bill.prev_reading,
+            bill.curr_reading,
+            bill.bill_date,
+            "是" if bill.paid else "否",
+        )
+    else:
+        logging.warning("未解析到账单")
+    if snap.payments:
+        pay = snap.payments[0]
+        logging.info(
+            "最近缴费 %s：实缴 %.2f 元 / 余额 %.2f 元 / 方式 %s",
+            pay.pay_time or "?",
+            pay.paid_amount,
+            pay.balance_after,
+            pay.pay_method or "?",
+        )
+    if snap.arrears_msg:
+        logging.info("欠费说明: %s", snap.arrears_msg)
+    logging.info("--------------------------")
+
+
 def run_once(fetcher: WaterFetcher, updator) -> bool:
     try:
+        logging.info("开始抓取供水数据…")
         snap = fetcher.fetch()
+        _log_snapshot(snap)
         if updator is not None:
+            logging.info("开始推送到 Home Assistant…")
             updator.update_snapshot(snap)
-        # 首次把表底历史灌进 HA 能源统计（需 HASS_URL + HASS_TOKEN）
+            logging.info("推送完成")
+        else:
+            logging.info("未配置推送目标，跳过 HA 推送")
         from ha_history import maybe_import_history
 
         maybe_import_history(snap)
@@ -96,12 +161,13 @@ def run_once(fetcher: WaterFetcher, updator) -> bool:
 
 
 def main():
+    print("main.py 启动中…", flush=True)
     if "PYTHON_IN_DOCKER" not in os.environ:
         load_project_env()
     try:
         _load_addon_options()
     except Exception as e:
-        logging.error("读取 options.json 失败: %s", e)
+        print(f"读取 options.json 失败: {e}", flush=True)
         sys.exit(1)
 
     log_level = os.getenv("LOG_LEVEL", "INFO")
@@ -119,11 +185,18 @@ def main():
 
     updator = _build_updator()
 
+    try:
+        from web_dashboard import register, run_in_thread
+
+        register(fetcher, updator, run_once)
+        run_in_thread()
+    except Exception:
+        logging.error("启动 Web 仪表盘失败:\n%s", traceback.format_exc())
+
     job_time = os.getenv("JOB_START_TIME", "08:00")
     run_on_startup = _truthy(os.getenv("RUN_ON_STARTUP"), True)
     republish_minutes = int(os.getenv("REPUBLISH_INTERVAL_MINUTES", "30") or 30)
 
-    # 轻微抖动，避免整点打满
     delay = random.randint(-8, 8)
     parsed = datetime.strptime(job_time, "%H:%M") + timedelta(minutes=delay)
     scheduled = parsed.strftime("%H:%M")
@@ -138,22 +211,21 @@ def main():
         schedule.every(republish_minutes).minutes.do(updator.republish)
         logging.info("每 %d 分钟从缓存重推 MQTT", republish_minutes)
 
-    try:
-        from web_dashboard import register, run_in_thread
-
-        register(fetcher, updator, run_once)
-        run_in_thread()
-    except Exception:
-        logging.exception("仪表盘启动失败（抓取主循环继续）")
-
     if run_on_startup:
         logging.info("启动立即抓取")
         job()
+    else:
+        logging.info("已关闭启动立即抓取（RUN_ON_STARTUP=false）")
 
+    logging.info("进入定时循环，等待下次任务…")
     while True:
         schedule.run_pending()
         time.sleep(1)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

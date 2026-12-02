@@ -189,8 +189,10 @@ class WaterFetcher:
             ciname=self.client.ciname,
             fetched_at=datetime.now().isoformat(timespec="seconds"),
         )
+        logging.info("连接供水接口，户号=%s 户名=%s", snap.ciid, snap.ciname)
 
         # 绑户信息（地址等）
+        logging.info("拉取绑户信息 (900001)…")
         try:
             bound = self.client.request_sync("900001")
             body = bound.get("body") or {}
@@ -200,22 +202,28 @@ class WaterFetcher:
                 snap.address = row.get("address") or row.get("ADDRESS") or ""
                 if row.get("ciname") or row.get("CINAME"):
                     snap.ciname = row.get("ciname") or row.get("CINAME")
+                logging.info("绑户成功，地址=%s", snap.address or "（空）")
+            else:
+                logging.warning("绑户返回空列表")
         except Exception as e:
             logging.warning("900001 绑户查询失败: %s", e)
 
         # 账单 + 阶梯
+        logging.info("拉取账单/阶梯 (200005)…")
         try:
             bill = self.client.request_sync("200005")
             body = bill.get("body") or {}
             if body.get("rtnCode") == "9999":
                 for item in body.get("contents") or []:
                     snap.bills.append(parse_bill_content(item.get("content1") or ""))
+                logging.info("账单拉取成功，共 %d 条", len(snap.bills))
             else:
                 logging.warning("200005 失败: %s %s", body.get("rtnCode"), body.get("rtnMsg"))
         except Exception as e:
             logging.error("200005 拉取失败: %s", e)
 
         # 缴费 / 余额
+        logging.info("拉取缴费/余额 (200008)…")
         try:
             pay = self.client.request_sync("200008")
             body = pay.get("body") or {}
@@ -224,12 +232,14 @@ class WaterFetcher:
                     snap.payments.append(parse_pay_info(item.get("payInfo") or ""))
                 if snap.payments:
                     snap.balance = snap.payments[0].balance_after
+                logging.info("缴费记录 %d 条，余额=%s", len(snap.payments), snap.balance)
             else:
                 logging.warning("200008 失败: %s %s", body.get("rtnCode"), body.get("rtnMsg"))
         except Exception as e:
             logging.error("200008 拉取失败: %s", e)
 
         # 欠费
+        logging.info("拉取欠费状态 (200007)…")
         try:
             arrears = self.client.request_sync("200007")
             body = arrears.get("body") or {}
@@ -243,11 +253,12 @@ class WaterFetcher:
                 snap.arrears = True
             else:
                 snap.arrears = None
+            logging.info("欠费查询完成: code=%s msg=%s", code, msg or "（空）")
         except Exception as e:
             logging.error("200007 拉取失败: %s", e)
 
         logging.info(
-            "抓取完成 ciid=%s 账单=%d 缴费=%d 余额=%s 近窗水量=%.0f",
+            "接口抓取结束 ciid=%s 账单=%d 缴费=%d 余额=%s 近窗水量=%.0f",
             snap.ciid,
             len(snap.bills),
             len(snap.payments),
