@@ -2,6 +2,12 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.2.0] — 2026-12-02
+
+### Added
+
+- 今年月均水量/水费传感器（`sensor.year_avg_water_*`），按今年已出账期平均；仪表盘 KPI 同步展示
+
 ## [1.1.5] — 2026-12-02
 
 ### Changed

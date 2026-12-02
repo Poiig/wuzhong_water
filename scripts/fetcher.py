@@ -99,6 +99,18 @@ class WaterSnapshot:
     def window_charge(self) -> float:
         return self.total_charge
 
+    def year_averages(self, year: int | None = None) -> tuple[Optional[float], Optional[float], int, str]:
+        """今年已出账期的期均水量/水费（接口按账期返回，一账期≈双月）。"""
+        from datetime import datetime
+
+        y = str(year or datetime.now().year)
+        rows = [b for b in self.bills if str(b.month or "")[:4] == y]
+        if not rows:
+            return None, None, 0, y
+        avg_u = round(sum(b.usage_m3 for b in rows) / len(rows), 1)
+        avg_c = round(sum(b.charge for b in rows) / len(rows), 2)
+        return avg_u, avg_c, len(rows), y
+
     def step_stage(self) -> int:
         bill = self.latest_bill
         if not bill:
@@ -110,6 +122,7 @@ class WaterSnapshot:
         return 1
 
     def to_dict(self) -> dict:
+        avg_u, avg_c, avg_n, avg_y = self.year_averages()
         return {
             **asdict(self),
             "total_usage": self.total_usage,
@@ -117,6 +130,10 @@ class WaterSnapshot:
             "window_usage": self.total_usage,  # 兼容旧仪表盘/缓存
             "window_charge": self.total_charge,
             "step_stage": self.step_stage(),
+            "year_avg_usage": avg_u,
+            "year_avg_charge": avg_c,
+            "year_avg_count": avg_n,
+            "year_avg_year": avg_y,
         }
 
 

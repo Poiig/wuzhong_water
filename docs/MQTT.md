@@ -73,6 +73,8 @@ mqtt_device_name: "吴中供水用水数据"
 | `sensor.last_water_charge_xxxx` | 最近账期水费（元） |
 | `sensor.total_water_usage_xxxx` | 汇总水量（已拉取账单之和，m³） |
 | `sensor.total_water_charge_xxxx` | 汇总水费（已拉取账单之和，元） |
+| `sensor.year_avg_water_usage_xxxx` | 今年月均水量（已出账期平均，m³） |
+| `sensor.year_avg_water_charge_xxxx` | 今年月均水费（已出账期平均，元） |
 | `sensor.water_meter_reading_xxxx` | 本期表底 |
 | `sensor.water_unit_price_xxxx` | 当前档位单价 |
 | `sensor.water_step_quota_step1_xxxx` | 一档年基数 |

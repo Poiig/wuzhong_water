@@ -861,11 +861,18 @@
       const iconTrend = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw} aria-hidden="true"><path d="m4.5 15.5 4.8-4.8 3.4 3.4 6.3-6.6"/><path d="M15.5 7.5h4v4"/></svg>`;
       const iconGauge = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw} aria-hidden="true"><path d="M5.2 16.2a7.5 7.5 0 1 1 13.6 0"/><path d="M12 13.5 15.2 9"/><circle cx="12" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>`;
 
+      const yAvgU = insights.year_avg_usage;
+      const yAvgC = insights.year_avg_charge;
+      const yHint = insights.year_avg_count
+        ? `${insights.year_avg_year || ""} · ${insights.year_avg_count} 期`
+        : "今年暂无账期";
+
       $("kpi").innerHTML = [
         ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || "", iconWallet],
         ["水量合计", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`, iconDrop],
         ["水费合计", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`, iconCoin],
-        ["均水量", fmt(avgU, 1) + " m³", "", `全量均 ${fmt(insights.avg_usage, 1)}`, iconDrop],
+        ["今年月均水量", yAvgU == null ? "—" : fmt(yAvgU, 1) + " m³", "", yHint, iconDrop],
+        ["今年月均水费", yAvgC == null ? "—" : fmt(yAvgC) + " 元", "", yHint, iconCoin],
         ["均单价", insights.avg_unit_price != null ? fmt(insights.avg_unit_price, 3) : "—", "", "元 / m³", iconCoin],
         ["水量环比", momU == null ? "—" : `${momU > 0 ? "+" : ""}${fmt(momU, 1)}%`, momU == null ? "" : (momU >= 0 ? "up" : "down"), "最近一期", iconTrend],
         ["水费环比", momC == null ? "—" : `${momC > 0 ? "+" : ""}${fmt(momC, 1)}%`, momC == null ? "" : (momC >= 0 ? "up" : "down"), "最近一期", iconTrend],

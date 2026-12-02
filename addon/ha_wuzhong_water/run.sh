@@ -59,7 +59,7 @@ export WEB_DASHBOARD="$(json_get web_dashboard true)"
 export WEB_DASHBOARD_PORT="8099"
 export LOG_LEVEL="$(json_get log_level INFO)"
 # 与 config.yaml version 同步（镜像内无 config.yaml）
-export VERSION="1.1.5"
+export VERSION="1.2.0"
 
 echo "========================================="
 echo " 吴中供水用水数据 Add-on"

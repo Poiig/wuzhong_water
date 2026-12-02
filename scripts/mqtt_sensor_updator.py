@@ -232,6 +232,39 @@ class MQTTSensorUpdator:
             },
         )
 
+        avg_u, avg_c, avg_n, avg_y = snap.year_averages()
+        if avg_u is not None:
+            year_attrs = {
+                **attrs_common,
+                "year": avg_y,
+                "period_count": avg_n,
+                "note": f"{avg_y} 年已出账期平均值",
+            }
+            self._publish(
+                YEAR_AVG_USAGE_SENSOR_NAME,
+                postfix,
+                avg_u,
+                USAGE_UNIT,
+                None,
+                "measurement",
+                snap.ciid,
+                name,
+                icon="mdi:chart-timeline-variant",
+                attributes=year_attrs,
+            )
+            self._publish(
+                YEAR_AVG_CHARGE_SENSOR_NAME,
+                postfix,
+                avg_c,
+                BALANCE_UNIT,
+                "monetary",
+                "measurement",
+                snap.ciid,
+                name,
+                icon="mdi:chart-timeline-variant",
+                attributes=year_attrs,
+            )
+
         self._publish(
             STEP_STAGE_SENSOR_NAME,
             postfix,

@@ -12,6 +12,8 @@ LAST_USAGE_SENSOR_NAME = "sensor.last_water_usage"
 LAST_CHARGE_SENSOR_NAME = "sensor.last_water_charge"
 TOTAL_USAGE_SENSOR_NAME = "sensor.total_water_usage"
 TOTAL_CHARGE_SENSOR_NAME = "sensor.total_water_charge"
+YEAR_AVG_USAGE_SENSOR_NAME = "sensor.year_avg_water_usage"
+YEAR_AVG_CHARGE_SENSOR_NAME = "sensor.year_avg_water_charge"
 METER_READING_SENSOR_NAME = "sensor.water_meter_reading"
 UNIT_PRICE_SENSOR_NAME = "sensor.water_unit_price"
 ARREARS_SENSOR_NAME = "sensor.water_arrears"
@@ -30,6 +32,8 @@ SENSOR_LABELS = {
     LAST_CHARGE_SENSOR_NAME: "最近账期水费",
     TOTAL_USAGE_SENSOR_NAME: "汇总水量",
     TOTAL_CHARGE_SENSOR_NAME: "汇总水费",
+    YEAR_AVG_USAGE_SENSOR_NAME: "今年月均水量",
+    YEAR_AVG_CHARGE_SENSOR_NAME: "今年月均水费",
     METER_READING_SENSOR_NAME: "水表读数",
     UNIT_PRICE_SENSOR_NAME: "当前档位单价",
     ARREARS_SENSOR_NAME: "是否欠费",
