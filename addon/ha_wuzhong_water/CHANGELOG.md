@@ -2,6 +2,12 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.1.4] — 2026-12-02
+
+### Fixed
+
+- 仪表盘空白：MQTT 写 `wuzhong_cache.json`、页面读 `wuzhong_water_cache.json`；统一路径，抓取后必落盘，并兼容读旧文件
+
 ## [1.1.3] — 2026-12-02
 
 ### Fixed

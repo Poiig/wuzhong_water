@@ -149,11 +149,31 @@ def _log_snapshot(snap) -> None:
     logging.info("--------------------------")
 
 
+def _save_cache(snap) -> None:
+    """无论 MQTT / REST / 不推送，都落盘供仪表盘读取。"""
+    path = os.path.join(get_data_dir(), "wuzhong_water_cache.json")
+    data = {}
+    try:
+        if os.path.isfile(path):
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+    except Exception as e:
+        logging.warning("读取缓存失败: %s", e)
+    data[snap.ciid] = snap.to_dict()
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        logging.info("已写入缓存: %s", path)
+    except Exception as e:
+        logging.error("写入缓存失败: %s", e)
+
+
 def run_once(fetcher: WaterFetcher, updator) -> bool:
     try:
         logging.info("开始抓取供水数据…")
         snap = fetcher.fetch()
         _log_snapshot(snap)
+        _save_cache(snap)
         if updator is not None:
             logging.info("开始推送到 Home Assistant…")
             updator.update_snapshot(snap)

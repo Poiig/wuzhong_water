@@ -252,7 +252,8 @@ class MQTTSensorUpdator:
             )
 
     def _cache_path(self) -> str:
-        return os.path.join(get_data_dir(), "wuzhong_cache.json")
+        # 与 web_dashboard / main 共用，勿改成 wuzhong_cache.json
+        return os.path.join(get_data_dir(), "wuzhong_water_cache.json")
 
     def _save_cache(self, snap: WaterSnapshot) -> None:
         path = self._cache_path()

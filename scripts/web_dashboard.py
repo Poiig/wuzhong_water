@@ -54,16 +54,13 @@ def _cache_path() -> Path:
     return Path(get_data_dir()) / "wuzhong_water_cache.json"
 
 
-def _load_snapshot() -> Optional[dict]:
+def _legacy_cache_path() -> Path:
+    # 旧 MQTT 路径，读不到新文件时回退
+    return Path(get_data_dir()) / "wuzhong_cache.json"
+
+
+def _parse_cache_blob(data: Any) -> Optional[dict]:
     """供水缓存为单户扁平 JSON；兼容旧的多户 dict 外壳。"""
-    path = _cache_path()
-    if not path.is_file():
-        return None
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as e:
-        logging.warning("读取缓存失败: %s", e)
-        return None
     if not data:
         return None
     if isinstance(data, dict) and isinstance(data.get("bills"), list):
@@ -71,6 +68,21 @@ def _load_snapshot() -> Optional[dict]:
     if isinstance(data, dict):
         first = next(iter(data.values()), None)
         return first if isinstance(first, dict) else None
+    return None
+
+
+def _load_snapshot() -> Optional[dict]:
+    for path in (_cache_path(), _legacy_cache_path()):
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as e:
+            logging.warning("读取缓存失败 %s: %s", path, e)
+            continue
+        snap = _parse_cache_blob(data)
+        if snap:
+            return snap
     return None
 
 
