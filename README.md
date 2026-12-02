@@ -129,13 +129,22 @@ docker run -d --name wuzhong_water --restart unless-stopped \
 4. 填写 `wz_openid` / `wz_ciid` / `wz_ciname`
 5. 配置 `mqtt_host`（推荐）或 `hass_url` + `hass_token`
 6. 可选开启 `import_ha_history`（需有效 `hass_url` + `hass_token`）
-7. 启动加载项
+7. 启动加载项（版本 ≥ `1.1.0` 会自动打开侧栏 **「吴中供水」** 仪表盘）
 
 本地改根目录 `scripts/` 后同步 Add-on：
 
 ```bash
 bash scripts/sync_addon.sh
 ```
+
+本地预览仪表盘（用 `data/wuzhong_water_cache.json`，不真抓取）：
+
+```bash
+python3 scripts/preview_dashboard.py
+# http://127.0.0.1:8099/
+```
+
+变更记录见 [CHANGELOG.md](CHANGELOG.md)；协作约定见 [AGENTS.md](AGENTS.md)。
 
 ### 方式四：本机 Python
 

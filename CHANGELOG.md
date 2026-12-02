@@ -1,0 +1,23 @@
+# Changelog
+
+版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
+
+## [1.1.0] — 2026-12-02
+
+### Added
+
+- HA Add-on Ingress 仪表盘（侧栏「吴中供水」）：水量/水费/单价报表、筛选、洞察标签
+- 启动时自动启用 `ingress_panel`；`hassio_api`、水滴主题 icon/logo、Add-on 内 `CHANGELOG.md`
+- 本地预览：`scripts/preview_dashboard.py`
+- `AGENTS.md` 协作与版本约定
+
+### Changed
+
+- 去掉 `host_network`，避免干扰 Ingress
+- Add-on Dockerfile 校验仪表盘静态页；`run.sh` 支持 `WEB_DASHBOARD` 环境变量
+
+## [1.0.0] — 2026-12
+
+### Added
+
+- 初版：微信 WSS 抓取、MQTT Discovery / REST、Docker、HA 原生配置与 Add-on

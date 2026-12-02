@@ -29,3 +29,6 @@ ha_config/local.env
 **/wuzhong_water.env
 **/wuzhong_*_cache.json
 ha_stats_imported_*.json
+
+!addon/**/icon.png
+!addon/**/logo.png

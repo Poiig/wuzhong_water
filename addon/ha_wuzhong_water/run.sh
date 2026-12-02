@@ -32,6 +32,8 @@ if [[ ! -f "${CONFIG_PATH}" ]]; then
 fi
 
 export PYTHON_IN_DOCKER="PYTHON_IN_DOCKER"
+export PYTHONUNBUFFERED=1
+export PYTHONPATH="/app/scripts:${PYTHONPATH:-}"
 export WZ_OPENID="$(json_get wz_openid "")"
 export WZ_CIID="$(json_get wz_ciid "")"
 export WZ_CINAME="$(json_get wz_ciname "")"
@@ -52,12 +54,13 @@ export JOB_START_TIME="$(json_get job_start_time 08:00)"
 export REPUBLISH_INTERVAL_MINUTES="$(json_get republish_interval_minutes 30)"
 export RUN_ON_STARTUP="$(json_get run_on_startup true)"
 export IMPORT_HA_HISTORY="$(json_get import_ha_history true)"
+export WEB_DASHBOARD="$(json_get web_dashboard true)"
+export WEB_DASHBOARD_PORT="$(json_get web_dashboard_port 8099)"
 export LOG_LEVEL="$(json_get log_level INFO)"
 
 echo "========================================="
 echo " 吴中供水用水数据 Add-on"
 echo "========================================="
-# 日志只打印户号，不打印 openid
 echo "户号: ${WZ_CIID}"
 echo "户名: ${WZ_CINAME}"
 if [[ -n "${MQTT_HOST}" ]]; then
@@ -66,7 +69,40 @@ else
   echo "推送方式: REST API (${HASS_URL})"
 fi
 echo "定时: ${JOB_START_TIME}  启动即抓: ${RUN_ON_STARTUP}"
+echo "仪表盘: ${WEB_DASHBOARD}  port=${WEB_DASHBOARD_PORT}"
 echo "========================================="
 
+# 安装后自动出现在 HA 左侧栏
+if [[ -n "${SUPERVISOR_TOKEN:-}" ]]; then
+  python3 - <<'PY' || true
+import json
+import os
+import urllib.error
+import urllib.request
+
+token = os.environ.get("SUPERVISOR_TOKEN", "")
+req = urllib.request.Request(
+    "http://supervisor/addons/self/options",
+    data=json.dumps({"ingress_panel": True}).encode("utf-8"),
+    headers={
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    },
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        body = resp.read().decode("utf-8", errors="replace")
+        print(f"侧栏已自动启用 ingress_panel (HTTP {resp.status}) {body[:120]}")
+except urllib.error.HTTPError as e:
+    print(f"启用侧栏失败 HTTP {e.code}: {e.read()[:200]!r}")
+except Exception as e:
+    print(f"启用侧栏失败: {e}")
+PY
+else
+  echo "无 SUPERVISOR_TOKEN，跳过侧栏自动启用"
+fi
+
 cd /app
-exec python3 scripts/main.py
+echo "启动 Python 主程序…"
+exec python3 -u /app/scripts/main.py

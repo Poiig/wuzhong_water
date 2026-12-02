@@ -138,6 +138,14 @@ def main():
         schedule.every(republish_minutes).minutes.do(updator.republish)
         logging.info("每 %d 分钟从缓存重推 MQTT", republish_minutes)
 
+    try:
+        from web_dashboard import register, run_in_thread
+
+        register(fetcher, updator, run_once)
+        run_in_thread()
+    except Exception:
+        logging.exception("仪表盘启动失败（抓取主循环继续）")
+
     if run_on_startup:
         logging.info("启动立即抓取")
         job()
