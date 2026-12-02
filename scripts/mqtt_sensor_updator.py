@@ -52,9 +52,15 @@ class MQTTSensorUpdator:
             logging.info("%s 【%s】 = %s %s", label, entity_id, state, unit or "")
         return ok
 
+    def _purge_legacy_entities(self, postfix: str) -> None:
+        """清掉更名后残留的「近窗」实体（MQTT retain 不会自己消失）。"""
+        for base in ("sensor.window_water_usage", "sensor.window_water_charge"):
+            self.mqtt_client.clear_sensor_discovery(base + postfix)
+
     def update_snapshot(self, snap: WaterSnapshot) -> None:
         self._save_cache(snap)
         postfix = self._postfix(snap.ciid)
+        self._purge_legacy_entities(postfix)
         name = snap.ciname or ""
         bill = snap.latest_bill
         attrs_common = {
@@ -192,9 +198,9 @@ class MQTTSensorUpdator:
                     )
 
         self._publish(
-            WINDOW_USAGE_SENSOR_NAME,
+            TOTAL_USAGE_SENSOR_NAME,
             postfix,
-            snap.window_usage,
+            snap.total_usage,
             USAGE_UNIT,
             None,
             "total",
@@ -205,12 +211,13 @@ class MQTTSensorUpdator:
                 **attrs_common,
                 "periods": [b.month for b in snap.bills],
                 "period_count": len(snap.bills),
+                "note": "已拉取全部账单水量之和",
             },
         )
         self._publish(
-            WINDOW_CHARGE_SENSOR_NAME,
+            TOTAL_CHARGE_SENSOR_NAME,
             postfix,
-            snap.window_charge,
+            snap.total_charge,
             BALANCE_UNIT,
             "monetary",
             "total",
@@ -221,6 +228,7 @@ class MQTTSensorUpdator:
                 **attrs_common,
                 "periods": [b.month for b in snap.bills],
                 "period_count": len(snap.bills),
+                "note": "已拉取全部账单水费之和",
             },
         )
 

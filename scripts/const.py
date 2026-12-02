@@ -10,8 +10,8 @@ API_PATH = "/api/states/"
 BALANCE_SENSOR_NAME = "sensor.water_balance"
 LAST_USAGE_SENSOR_NAME = "sensor.last_water_usage"
 LAST_CHARGE_SENSOR_NAME = "sensor.last_water_charge"
-WINDOW_USAGE_SENSOR_NAME = "sensor.window_water_usage"
-WINDOW_CHARGE_SENSOR_NAME = "sensor.window_water_charge"
+TOTAL_USAGE_SENSOR_NAME = "sensor.total_water_usage"
+TOTAL_CHARGE_SENSOR_NAME = "sensor.total_water_charge"
 METER_READING_SENSOR_NAME = "sensor.water_meter_reading"
 UNIT_PRICE_SENSOR_NAME = "sensor.water_unit_price"
 ARREARS_SENSOR_NAME = "sensor.water_arrears"
@@ -28,8 +28,8 @@ SENSOR_LABELS = {
     BALANCE_SENSOR_NAME: "水费余额",
     LAST_USAGE_SENSOR_NAME: "最近账期水量",
     LAST_CHARGE_SENSOR_NAME: "最近账期水费",
-    WINDOW_USAGE_SENSOR_NAME: "近窗合计水量",
-    WINDOW_CHARGE_SENSOR_NAME: "近窗合计水费",
+    TOTAL_USAGE_SENSOR_NAME: "汇总水量",
+    TOTAL_CHARGE_SENSOR_NAME: "汇总水费",
     METER_READING_SENSOR_NAME: "水表读数",
     UNIT_PRICE_SENSOR_NAME: "当前档位单价",
     ARREARS_SENSOR_NAME: "是否欠费",

@@ -2,6 +2,12 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.1.5] — 2026-12-02
+
+### Changed
+
+- MQTT/REST：「近窗合计」改为「汇总水量/汇总水费」（`sensor.total_water_*`），启动时清理旧 `window_water_*` 实体
+
 ## [1.1.4] — 2026-12-02
 
 ### Fixed

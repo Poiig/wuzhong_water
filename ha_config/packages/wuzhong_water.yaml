@@ -19,6 +19,8 @@ command_line:
         - address
         - arrears
         - step_stage
+        - total_usage
+        - total_charge
         - window_usage
         - window_charge
       value_template: "{{ value_json.balance }}"

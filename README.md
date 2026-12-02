@@ -44,14 +44,14 @@ Docker / Add-on 推送到 HA 时：
 ## 功能一览
 
 - 拉取绑户信息：户号、户名、地址、余额、是否欠费
-- 拉取近窗账单（约 6 个双月账期）：水量、水费、表底、一档基数/已用/单价
+- 拉取已返回账单（约 6 个双月账期）：水量、水费、表底、一档基数/已用/单价
 - 拉取缴费流水
 - 推送到 Home Assistant（MQTT 或 REST）
 - 定时抓取 + 缓存重推（Broker / HA 重启后可恢复实体）
 - 可选：首次把表底写入 HA 能源统计
 - Add-on Ingress 仪表盘：水量/水费/单价趋势、筛选、环比、立即抓取
 
-> 接口不支持按年翻页，近窗以外的历史目前拉不到。
+> 接口不支持按年翻页，当前返回窗口以外的历史目前拉不到。
 
 ---
 
@@ -64,8 +64,8 @@ Docker / Add-on 模式下，`xxxx` 为**户号后四位**。
 | `sensor.water_balance_xxxx` | 账户余额 | CNY |
 | `sensor.last_water_usage_xxxx` | 最近账期水量 | m³ |
 | `sensor.last_water_charge_xxxx` | 最近账期水费 | CNY |
-| `sensor.window_water_usage_xxxx` | 近窗合计水量 | m³ |
-| `sensor.window_water_charge_xxxx` | 近窗合计水费 | CNY |
+| `sensor.total_water_usage_xxxx` | 汇总水量（已拉取账单之和） | m³ |
+| `sensor.total_water_charge_xxxx` | 汇总水费（已拉取账单之和） | CNY |
 | `sensor.water_meter_reading_xxxx` | 本期表底 | m³ |
 | `sensor.water_unit_price_xxxx` | 当前档位单价 | CNY/m³ |
 | `sensor.water_step_quota_step1_xxxx` | 一档年基数 | m³ |

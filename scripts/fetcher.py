@@ -82,12 +82,22 @@ class WaterSnapshot:
         return self.bills[0] if self.bills else None
 
     @property
-    def window_usage(self) -> float:
+    def total_usage(self) -> float:
+        """已拉取账单的水量汇总（不是表底读数）。"""
         return round(sum(b.usage_m3 for b in self.bills), 3)
 
     @property
-    def window_charge(self) -> float:
+    def total_charge(self) -> float:
+        """已拉取账单的水费汇总。"""
         return round(sum(b.charge for b in self.bills), 2)
+
+    @property
+    def window_usage(self) -> float:
+        return self.total_usage
+
+    @property
+    def window_charge(self) -> float:
+        return self.total_charge
 
     def step_stage(self) -> int:
         bill = self.latest_bill
@@ -102,8 +112,10 @@ class WaterSnapshot:
     def to_dict(self) -> dict:
         return {
             **asdict(self),
-            "window_usage": self.window_usage,
-            "window_charge": self.window_charge,
+            "total_usage": self.total_usage,
+            "total_charge": self.total_charge,
+            "window_usage": self.total_usage,  # 兼容旧仪表盘/缓存
+            "window_charge": self.total_charge,
             "step_stage": self.step_stage(),
         }
 
@@ -258,11 +270,11 @@ class WaterFetcher:
             logging.error("200007 拉取失败: %s", e)
 
         logging.info(
-            "接口抓取结束 ciid=%s 账单=%d 缴费=%d 余额=%s 近窗水量=%.0f",
+            "接口抓取结束 ciid=%s 账单=%d 缴费=%d 余额=%s 汇总水量=%.0f",
             snap.ciid,
             len(snap.bills),
             len(snap.payments),
             snap.balance,
-            snap.window_usage,
+            snap.total_usage,
         )
         return snap

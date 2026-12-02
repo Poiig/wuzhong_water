@@ -115,10 +115,10 @@ def _log_snapshot(snap) -> None:
     )
     bal = "—" if snap.balance is None else f"{float(snap.balance):.2f} 元"
     logging.info(
-        "余额=%s  近窗水量=%.0f m³  近窗水费=%.2f 元  账单=%d 条  缴费=%d 条",
+        "余额=%s  汇总水量=%.0f m³  汇总水费=%.2f 元  账单=%d 条  缴费=%d 条",
         bal,
-        float(snap.window_usage or 0),
-        float(snap.window_charge or 0),
+        float(snap.total_usage or 0),
+        float(snap.total_charge or 0),
         len(snap.bills),
         len(snap.payments),
     )

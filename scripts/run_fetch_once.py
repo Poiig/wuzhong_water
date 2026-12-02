@@ -27,8 +27,10 @@ def _sensor_payload(snap) -> dict:
         "address": snap.address,
         "arrears": snap.arrears,
         "step_stage": snap.step_stage(),
-        "window_usage": snap.window_usage,
-        "window_charge": snap.window_charge,
+        "total_usage": snap.total_usage,
+        "total_charge": snap.total_charge,
+        "window_usage": snap.total_usage,
+        "window_charge": snap.total_charge,
     }
 
 
