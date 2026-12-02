@@ -183,15 +183,22 @@ def main():
         logging.error("%s", e)
         sys.exit(1)
 
-    updator = _build_updator()
-
+    # 先起仪表盘，避免 MQTT 连接卡住时 Ingress 一直「未准备就绪」
     try:
         from web_dashboard import register, run_in_thread
 
-        register(fetcher, updator, run_once)
+        register(fetcher, None, run_once)
         run_in_thread()
     except Exception:
         logging.error("启动 Web 仪表盘失败:\n%s", traceback.format_exc())
+
+    updator = _build_updator()
+    try:
+        from web_dashboard import register
+
+        register(fetcher, updator, run_once)
+    except Exception:
+        logging.debug("仪表盘重新注册推送器失败", exc_info=True)
 
     job_time = os.getenv("JOB_START_TIME", "08:00")
     run_on_startup = _truthy(os.getenv("RUN_ON_STARTUP"), True)

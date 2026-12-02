@@ -55,7 +55,8 @@ export REPUBLISH_INTERVAL_MINUTES="$(json_get republish_interval_minutes 30)"
 export RUN_ON_STARTUP="$(json_get run_on_startup true)"
 export IMPORT_HA_HISTORY="$(json_get import_ha_history true)"
 export WEB_DASHBOARD="$(json_get web_dashboard true)"
-export WEB_DASHBOARD_PORT="$(json_get web_dashboard_port 8099)"
+# 必须与 config.yaml ingress_port 一致；用户改端口会导致侧栏「未准备就绪」
+export WEB_DASHBOARD_PORT="8099"
 export LOG_LEVEL="$(json_get log_level INFO)"
 
 echo "========================================="

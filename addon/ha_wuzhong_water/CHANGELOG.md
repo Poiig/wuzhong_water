@@ -2,6 +2,13 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.1.2] — 2026-12-02
+
+### Fixed
+
+- Ingress「应用尚未准备就绪」：仪表盘端口强制 `8099`（与 `ingress_port` 一致），不再跟用户改的 `web_dashboard_port`
+- 先启动 Web 仪表盘再连 MQTT，避免 Broker 卡住时侧栏一直打不开
+
 ## [1.1.1] — 2026-12-02
 
 ### Fixed

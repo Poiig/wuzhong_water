@@ -296,7 +296,7 @@ Add-on 对应：`wz_openid` / `wz_ciid` / `wz_ciname`。
 | 变量 / 选项 | 默认 | 说明 |
 |-------------|------|------|
 | `WEB_DASHBOARD` / `web_dashboard` | `true` | 是否开 Ingress 仪表盘 |
-| `WEB_DASHBOARD_PORT` / `web_dashboard_port` | `8099` | 容器内端口（与 `ingress_port` 一致） |
+| （Add-on）仪表盘端口 | `8099` | 固定，与 `ingress_port` 一致；勿改，否则侧栏打不开 |
 
 ### 能源历史导入（可选）
 

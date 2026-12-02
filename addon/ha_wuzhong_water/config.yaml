@@ -1,6 +1,6 @@
 name: "吴中供水用水数据"
 description: "通过微信公众号 WSS 接口同步吴中供水用量、水费、余额与阶梯到 Home Assistant（MQTT Discovery / REST）"
-version: "1.1.1"
+version: "1.1.2"
 slug: "ha_wuzhong_water"
 url: "https://github.com/Poiig/wuzhong_water"
 arch:
@@ -39,7 +39,6 @@ options:
   run_on_startup: true
   import_ha_history: true
   web_dashboard: true
-  web_dashboard_port: 8099
   log_level: "INFO"
 schema:
   wz_openid: str
@@ -65,3 +64,4 @@ schema:
   web_dashboard: bool?
   web_dashboard_port: int(1,65535)?
   log_level: list(DEBUG|INFO|WARNING|ERROR)?
+# web_dashboard_port 仅兼容旧 options.json；实际始终用 ingress_port 8099
