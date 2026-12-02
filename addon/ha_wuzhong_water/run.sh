@@ -58,6 +58,8 @@ export WEB_DASHBOARD="$(json_get web_dashboard true)"
 # 必须与 config.yaml ingress_port 一致；用户改端口会导致侧栏「未准备就绪」
 export WEB_DASHBOARD_PORT="8099"
 export LOG_LEVEL="$(json_get log_level INFO)"
+# 与 config.yaml version 同步（镜像内无 config.yaml）
+export VERSION="1.1.3"
 
 echo "========================================="
 echo " 吴中供水用水数据 Add-on"

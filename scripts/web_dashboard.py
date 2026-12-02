@@ -44,6 +44,9 @@ def _enabled() -> bool:
 
 
 def _port() -> int:
+    # Add-on Ingress 只代理 config.yaml 的 ingress_port=8099
+    if os.path.isfile("/data/options.json"):
+        return 8099
     return int(os.getenv("WEB_DASHBOARD_PORT", "8099") or 8099)
 
 

@@ -38,6 +38,13 @@ def _truthy(v, default: bool = False) -> bool:
     return str(v).strip().strip('"').strip("'").lower() in ("true", "1", "yes", "on")
 
 
+# options 里可改但会破坏 Ingress 的键：加载后强制回默认
+_ADDON_PINNED_ENV = {
+    "WEB_DASHBOARD_PORT": "8099",
+    "web_dashboard_port": "8099",
+}
+
+
 def _load_addon_options() -> None:
     path = "/data/options.json"
     if not os.path.isfile(path):
@@ -47,6 +54,8 @@ def _load_addon_options() -> None:
     for key, value in options.items():
         os.environ[key.upper() if key.islower() else key] = str(value)
         os.environ[key] = str(value)
+    # options.json 会覆盖 run.sh 导出的 8099，必须钉死
+    os.environ.update(_ADDON_PINNED_ENV)
     logging.info("当前以 Home Assistant Add-on 形式运行")
 
 

@@ -2,6 +2,12 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.1.3] — 2026-12-02
+
+### Fixed
+
+- `options.json` 里残留的 `web_dashboard_port=8090` 会覆盖 run.sh，仪表盘仍听错端口；加载后强制钉死 8099
+
 ## [1.1.2] — 2026-12-02
 
 ### Fixed
