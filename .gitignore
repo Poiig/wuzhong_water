@@ -1,9 +1,11 @@
 .env
 .env.*
 !.env.example
+!.example.env
 .venv/
 venv/
-data/
+data/*
+!data/.gitkeep
 *.png
 *.jpg
 # 抓包导出、含隐私的原始报文
@@ -20,3 +22,10 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+
+# HA 本机落盘的隐私文件（勿提交）
+ha_config/secrets.yaml
+ha_config/local.env
+**/wuzhong_water.env
+**/wuzhong_*_cache.json
+ha_stats_imported_*.json

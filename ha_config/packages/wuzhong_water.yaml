@@ -1,0 +1,53 @@
+# Home Assistant 原生抓取（不依赖常驻 Docker；需自备 websockets 依赖）
+# 用法见 docs/HA_NATIVE.md。openid / 户号勿写入本文件。
+
+command_line:
+  - sensor:
+      name: wuzhong_water_balance
+      unique_id: wuzhong_water_balance_native
+      command: "python3 /config/scripts/wuzhong_water_fetch.py"
+      scan_interval: 21600
+      command_timeout: 60
+      json_attributes:
+        - usage
+        - charge
+        - reading
+        - month
+        - bill_date
+        - ciid
+        - ciname
+        - address
+        - arrears
+        - step_stage
+        - window_usage
+        - window_charge
+      value_template: "{{ value_json.balance }}"
+      unit_of_measurement: "CNY"
+      device_class: monetary
+      state_class: measurement
+      icon: mdi:cash
+
+template:
+  - sensor:
+      - name: wuzhong_water_last_usage
+        unique_id: wuzhong_water_last_usage_native
+        unit_of_measurement: "m³"
+        state_class: total
+        icon: mdi:water
+        state: "{{ state_attr('sensor.wuzhong_water_balance', 'usage') }}"
+
+      - name: wuzhong_water_last_charge
+        unique_id: wuzhong_water_last_charge_native
+        unit_of_measurement: "CNY"
+        device_class: monetary
+        state_class: total
+        icon: mdi:currency-cny
+        state: "{{ state_attr('sensor.wuzhong_water_balance', 'charge') }}"
+
+      - name: wuzhong_water_meter_reading
+        unique_id: wuzhong_water_meter_reading_native
+        unit_of_measurement: "m³"
+        device_class: water
+        state_class: total_increasing
+        icon: mdi:gauge
+        state: "{{ state_attr('sensor.wuzhong_water_balance', 'reading') }}"

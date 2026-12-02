@@ -5,7 +5,17 @@
 
 抓取苏州吴中供水微信公众号（`wechat2.0.wuzhongwater.com`）用水、水费、余额与阶梯数据，推送到 Home Assistant。交互协议与页面一致：WSS + `servCode` JSON。
 
-Home Assistant 推送默认优先 **MQTT Discovery**（填 `MQTT_HOST` 即启用），未配置 MQTT 时可用 REST；详见 [docs/MQTT.md](docs/MQTT.md)。
+**不必非要 Docker**：可用 HA Add-on，或 HA `command_line`（需自备 `websockets`）；协议不是普通 HTML，内置 scrape 不可用。详见 [docs/HA_NATIVE.md](docs/HA_NATIVE.md)。
+
+## 接入方式怎么选
+
+| 方式 | 说明 | 文档 |
+|------|------|------|
+| **HA Add-on** | 设置页填 openid/户号，推荐 | 下文「Add-on」 |
+| **Docker Compose** | MQTT Discovery、缓存重推、历史导入 | 下文「Docker」 |
+| **HA 原生 command_line** | 无常驻容器；需 `pip install -t /config/deps websockets` | [docs/HA_NATIVE.md](docs/HA_NATIVE.md) |
+
+Home Assistant 推送（Docker / Add-on）默认优先 **MQTT Discovery**（填 `MQTT_HOST`），未配置 MQTT 时可用 REST；详见 [docs/MQTT.md](docs/MQTT.md)。
 
 镜像（`linux/amd64`、`linux/arm64`，push `master` / tag `v*` 自动构建）：
 
@@ -15,8 +25,8 @@ Home Assistant 推送默认优先 **MQTT Discovery**（填 `MQTT_HOST` 即启用
 ## 功能
 
 - WSS 拉取：绑户信息、近窗账单（约 6 个双月账期）、缴费流水/余额、是否欠费、一档基数/已用/单价
-- Home Assistant：MQTT Discovery（推荐）或 REST API
-- 定时抓取 + 缓存重推
+- Home Assistant：MQTT Discovery（推荐）或 REST API；亦可原生 `command_line`
+- 定时抓取 + 缓存重推；可选表底历史导入能源统计
 - Docker / docker-compose / HA Add-on
 
 > 接口不支持按年翻页，近窗以外的历史（如完整去年）目前拉不到。
@@ -60,7 +70,7 @@ wss://wechat2.0.wuzhongwater.com/websocket/wxd182c5936149b08c/
 
 ## 部署
 
-先准备配置（隐私只放本地）：
+先准备配置（隐私只放本地，**勿提交 `.env`**）：
 
 ```bash
 cp example.env .env
@@ -68,7 +78,11 @@ cp example.env .env
 # 推荐填写 MQTT_HOST（及用户名密码）；或 HASS_URL + HASS_TOKEN
 ```
 
-### 方式一：Docker Compose（推荐）
+### 方式〇：HA 原生 command_line（无常驻 Docker）
+
+见 **[docs/HA_NATIVE.md](docs/HA_NATIVE.md)**。供水是 WSS，比燃气多一步安装 `websockets` 到 `/config/deps`。
+
+### 方式一：Docker Compose（推荐有独立主机时）
 
 ```bash
 mkdir -p data
@@ -107,16 +121,21 @@ docker run -d --name wuzhong_water --restart unless-stopped \
   ghcr.io/poiig/wuzhong_water:latest
 ```
 
-### 方式三：Home Assistant Add-on
+### 方式三：Home Assistant Add-on（推荐装在 HA 上时）
 
 1. `设置` → `加载项` → `加载项商店` → 右上角 `仓库`
 2. 添加：`https://github.com/Poiig/wuzhong_water`
 3. 安装 **吴中供水用水数据**
 4. 填写 `wz_openid` / `wz_ciid` / `wz_ciname`
 5. 配置 `mqtt_host`（推荐）或 `hass_url` + `hass_token`
-6. 启动加载项
+6. 可选开启 `import_ha_history`（需有效 `hass_url` + `hass_token`）
+7. 启动加载项
 
-> 本地改 Add-on 源码时，根目录 `scripts/` 需同步到 `addon/ha_wuzhong_water/scripts/`（构建上下文在 addon 目录）。
+本地改根目录 `scripts/` 后同步 Add-on：
+
+```bash
+bash scripts/sync_addon.sh
+```
 
 ### 方式四：本机 Python
 
@@ -157,7 +176,14 @@ python scripts/main.py                    # 常驻定时
 | `REPUBLISH_INTERVAL_MINUTES` | 否 | 缓存重推间隔；`0` 关闭 |
 | `ENABLE_HA_PUSH` | 否 | 是否推 HA，默认开 |
 | `MQTT_HOST` 等 | 推荐 | 填了 Host 即 MQTT Discovery |
-| `HASS_URL` / `HASS_TOKEN` | 备选 | 仅当未配 MQTT 时用 REST |
+| `HASS_URL` / `HASS_TOKEN` | 备选 | 未配 MQTT 时 REST；历史导入也需要 |
+| `IMPORT_HA_HISTORY` | 否 | 首次导入表底到能源统计 |
+
+## 隐私与提交
+
+- 真实 openid / 户号 / 户名 / 抓包文件 **禁止进仓库**
+- `.env`、`wuzhong_water.env` 已在 `.gitignore`
+- 提交前：`git status` / `git diff --cached` 确认无隐私文件
 
 ## 协议摘要
 

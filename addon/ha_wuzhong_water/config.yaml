@@ -30,6 +30,7 @@ options:
   job_start_time: "08:00"
   republish_interval_minutes: 30
   run_on_startup: true
+  import_ha_history: true
   log_level: "INFO"
 schema:
   wz_openid: str
@@ -51,4 +52,5 @@ schema:
   job_start_time: str
   republish_interval_minutes: int(0,1440)?
   run_on_startup: bool
+  import_ha_history: bool?
   log_level: list(DEBUG|INFO|WARNING|ERROR)?

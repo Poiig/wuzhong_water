@@ -51,11 +51,13 @@ export MQTT_DEVICE_NAME="$(json_get mqtt_device_name "吴中供水用水数据")
 export JOB_START_TIME="$(json_get job_start_time 08:00)"
 export REPUBLISH_INTERVAL_MINUTES="$(json_get republish_interval_minutes 30)"
 export RUN_ON_STARTUP="$(json_get run_on_startup true)"
+export IMPORT_HA_HISTORY="$(json_get import_ha_history true)"
 export LOG_LEVEL="$(json_get log_level INFO)"
 
 echo "========================================="
 echo " 吴中供水用水数据 Add-on"
 echo "========================================="
+# 日志只打印户号，不打印 openid
 echo "户号: ${WZ_CIID}"
 echo "户名: ${WZ_CINAME}"
 if [[ -n "${MQTT_HOST}" ]]; then
